@@ -1,14 +1,26 @@
-from def_hw6 import get_correct_email, check_empty_fields, clean_body_text, create_email, add_send_date, \
-    add_short_body, build_sent_text, extract_login_domain, mask_sender_email
+from def_hw6 import (
+    add_send_date,
+    add_short_body,
+    build_sent_text,
+    check_empty_fields,
+    clean_body_text,
+    create_email,
+    extract_login_domain,
+    get_correct_email,
+    mask_sender_email,
+)
 
 
-def sender_email(recipient_list: list[str], subject: str, message: str, *, sender="qwerty@ya.com") -> list[dict]:
+def sender_email(
+    recipient_list: list[str], subject: str, message: str, *, sender="qwerty@ya.com"
+) -> list[dict]:
     # 1. Проверить, что recipient_list не пустой
     if not recipient_list:
         return []
 
     # 2. Проверить корректность email отправителя и получателей
     correct_sender_list = get_correct_email([sender])
+    valid_recipients = get_correct_email(recipient_list)
     if not correct_sender_list:  # Отправитель некорректен
         return []
 
@@ -21,9 +33,8 @@ def sender_email(recipient_list: list[str], subject: str, message: str, *, sende
         return []
 
     # 4. Исключить отправку самому себе
-    filtered_recipients = [recipient for recipient in correct_recipients if recipient != correct_sender]
-
-    if not filtered_recipients:  # Нет получателей после фильтрации
+    valid_recipients = [r for r in valid_recipients if r != sender]
+    if not valid_recipients:
         return []
 
     # 5. Нормализация данных
@@ -33,12 +44,12 @@ def sender_email(recipient_list: list[str], subject: str, message: str, *, sende
     emails: list[dict] = []
 
     # 6. Создать письмо для каждого получателя
-    for recipient in filtered_recipients:
+    for recipient in valid_recipients:
         email = create_email(
             sender=correct_sender,
             recipient=recipient,
             subject=clean_subject,
-            body=clean_body
+            body=clean_body,
         )
 
         # 7. Добавить дату отправки
@@ -58,14 +69,13 @@ def sender_email(recipient_list: list[str], subject: str, message: str, *, sende
             "from": email["sender"],
             "subject": email["subject"],
             "date": email["date"],
-            "body": email["body"]
+            "body": email["body"],
         }
         email["sent_text"] = build_sent_text(temp_email)
 
         emails.append(email)
 
     return emails
-
 
 
 emails = sender_email(

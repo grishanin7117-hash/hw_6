@@ -1,13 +1,13 @@
 from datetime import date
 
-
 # Исходное письмо для тестирования
 email = {
     "subject": "Quarterly Report",
     "from": "Alice.Cooper@Company. ",
     "to": " bob_smith@Gmail.com ",
-    "body": "Hello Bob,\n\tHere is the quarterly report.\n\tPlease review and let me know your feedback.\n\nBest,\nAlice",
-    "date": "2025.11.16"
+    "body": "Hello Bob,\n\tHere is the quarterly report.\n\tPlease review and let me know your feedback."
+            "\n\nBest,\nAlice",
+    "date": "2025.11.16",
 }
 
 
@@ -32,7 +32,9 @@ def add_short_body(email_dict: dict) -> dict:
     result = email_dict.copy()
     body = result.get("body", "")
     clean_body = body.replace("\n", " ").replace("\t", " ")
-    result["short_body"] = clean_body[:10] + "..." if len(clean_body) > 10 else clean_body
+    result["short_body"] = (
+        clean_body[:10] + "..." if len(clean_body) > 10 else clean_body
+    )
     return result
 
 
@@ -45,16 +47,11 @@ def clean_body_text(body: str) -> str:
 
 
 # 4. Формирование итогового текста письма
-def build_sent_text(email_dict: dict) -> str:
-    """
-    Формирует текст письма в формате:
+def build_sent_text(email: dict) -> str:
 
-    Кому: {to}, от {from}
-    Тема: {subject}, дата {date}
-    {clean_body}
-    """
-    clean_body = clean_body_text(email_dict.get("body", ""))
-    return f"Кому: {email_dict.get('to', '')}, от: {email_dict.get('from', '')}\nТема: {email_dict.get('subject', '')}, дата: {email_dict.get('date', '')}\n{clean_body}"
+    return f"""Кому: {email['to']}, от {email['from']}
+Тема: {email['subject']}, дата {email['date']}
+{email['body']}"""
 
 
 # 5. Проверка пустоты темы и тела
@@ -82,12 +79,12 @@ def get_correct_email(email_list: list[str]) -> list[str]:
     Возвращает список корректных email.
     """
     correct_email_list = []
-    valid_domains = ['.com', '.ru', '.net']
+    valid_domains = [".com", ".ru", ".net"]
 
     for email_addr in email_list:
         clean_email = email_addr.strip().lower()
-        if clean_email and '@' in clean_email:
-            domain_part = clean_email.split('@')[1]
+        if clean_email and "@" in clean_email:
+            domain_part = clean_email.split("@")[1]
             if any(domain_part.endswith(domain) for domain in valid_domains):
                 correct_email_list.append(clean_email)
 
@@ -104,7 +101,7 @@ def create_email(sender: str, recipient: str, subject: str, body: str) -> dict:
         "sender": sender.strip(),
         "recipient": recipient.strip(),
         "subject": subject.strip(),
-        "body": body
+        "body": body,
     }
 
 
@@ -121,14 +118,20 @@ def add_send_date(email_dict: dict) -> dict:
 
 # 10. Получение логина и домена
 def extract_login_domain(address: str) -> tuple[str, str]:
-    """
-    Возвращает логин и домен отправителя.
-    Пример: "user@mail.ru" -> ("user", "mail.ru")
-    """
-    if '@' in address:
-        login, domain = address.strip().split('@')
-        return login, domain
-    return "", ""
+
+    if "@" not in address:
+        raise ValueError(f"Строка '{address}' не является email-адресом")
+
+    login, domain = address.strip().split("@", maxsplit=1)
+
+    # Доп.проверки
+    if not login:  # Если логин пустой
+        raise ValueError(f"Логин не может быть пустым в адресе: '{address}'")
+
+    if not domain:  # Если домен пустой
+        raise ValueError(f"Домен не может быть пустым в адресе: '{address}'")
+
+    return login, domain
 
 
 # Список emails для проверки работы функции
@@ -218,7 +221,7 @@ if __name__ == "__main__":
         sender="test@example.com",
         recipient="user@domain.ru",
         subject="Test Subject",
-        body="Test body content"
+        body="Test body content",
     )
     print("\n8. Созданное письмо:")
     print(f"   {new_email}")
